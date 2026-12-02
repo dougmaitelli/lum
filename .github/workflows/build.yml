@@ -191,7 +191,7 @@ jobs:
           version=$(cargo metadata --no-deps --locked --format-version=1 | jq -er '.packages[] | select(.name == "lum") | .version')
           # Cargo already validated SemVer. Release tags omit build metadata.
           [[ "$GITHUB_REF_NAME" == "v$version" && "$version" != *+* ]] || { echo 'Tag must match the Cargo version (without build metadata).' >&2; exit 1; }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: lum-linux-x86_64
           path: dist
