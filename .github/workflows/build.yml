@@ -75,9 +75,9 @@ jobs:
         run: cargo build --release --locked
       - name: Package binary, RPM and DEB
         run: |
-          artifact=nfpm_2.49.0_Linux_x86_64.tar.gz
-          curl -fsSLo "$RUNNER_TEMP/$artifact" "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/$artifact"
-          (cd "$RUNNER_TEMP" && echo "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7  $artifact" | sha256sum -c - && tar xzf "$artifact" nfpm)
+          artifact=nfpm_2.49.2_Linux_x86_64.tar.gz
+          curl -fsSLo "$RUNNER_TEMP/$artifact" "https://github.com/goreleaser/nfpm/releases/download/v2.49.2/$artifact"
+          (cd "$RUNNER_TEMP" && echo "494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15  $artifact" | sha256sum -c - && tar xzf "$artifact" nfpm)
           PATH="$RUNNER_TEMP:$PATH" packaging/build.sh
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Install RPM in Fedora 44 and check boot enablement

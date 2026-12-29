@@ -30,7 +30,7 @@
   {#if error}<p class="warning" role="alert">{error}</p>{/if}
 
   {#each jobs as m (m.alias)}
-    {@const queued = m.state === "queued"}
+    {const queued = $derived(m.state === "queued")}
     <div class="job">
       <div class="job-detail">
         <strong title={m.repo}>{m.alias}</strong>

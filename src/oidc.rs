@@ -9,8 +9,8 @@ use axum::{
     routing::{get, post},
 };
 use openidconnect::{
-    AuthorizationCode, ClientId, ClientSecret, CsrfToken, IssuerUrl, Nonce, PkceCodeChallenge,
-    PkceCodeVerifier, RedirectUrl, TokenResponse,
+    AuthorizationCode, ClientId, ClientSecret, CsrfToken, HttpRequest, HttpResponse, IssuerUrl,
+    Nonce, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, TokenResponse,
     core::{CoreAuthenticationFlow, CoreClient, CoreProviderMetadata},
 };
 use serde::Deserialize;
@@ -152,6 +152,22 @@ struct Auth {
     flows: Mutex<Entries<Flow>>,
     sessions: Mutex<Entries<()>>,
 }
+
+// oauth2's built-in adapter targets reqwest 0.12. Share the restricted client's
+// connection pool for discovery and token exchange without linking a second HTTP stack.
+async fn send(
+    client: reqwest::Client,
+    request: HttpRequest,
+) -> Result<HttpResponse, reqwest::Error> {
+    let mut response = client.execute(request.try_into()?).await?;
+    let mut result = HttpResponse::default();
+    *result.status_mut() = response.status();
+    *result.version_mut() = response.version();
+    *result.headers_mut() = std::mem::take(response.headers_mut());
+    *result.body_mut() = response.bytes().await?.into();
+    Ok(result)
+}
+
 impl Auth {
     async fn provider(&self) -> Result<Arc<CoreProviderMetadata>> {
         let mut cache = self.provider.lock().await;
@@ -162,7 +178,7 @@ impl Auth {
         }
         let p = CoreProviderMetadata::discover_async(
             IssuerUrl::new(self.cfg.issuer.clone())?,
-            &self.http,
+            &|request| send(self.http.clone(), request),
         )
         .await
         .map_err(|_| anyhow::anyhow!("Discovery unavailable"))?;
@@ -341,7 +357,7 @@ async fn finish(a: &Auth, h: &HeaderMap, q: Callback) -> Result<(String, Duratio
         .exchange_code(AuthorizationCode::new(q.code.ok_or(())?))
         .map_err(|_| ())?
         .set_pkce_verifier(flow.verifier)
-        .request_async(&a.http)
+        .request_async(&|request| send(a.http.clone(), request))
         .await
         .map_err(|_| ())?;
     use openidconnect::{AccessTokenHash, OAuth2TokenResponse};

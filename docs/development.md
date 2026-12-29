@@ -31,7 +31,7 @@ Rust serves the same Vite bundle for `/`, `/chat/{alias}` and `/api`. Svelte che
 
 `src/oidc.rs` wraps the admin routes before the public login page and assets are added. The outer Host/Origin middleware runs even for the callback and logout. The inference router never receives the session store. `src/oidc/tests.rs` uses an ephemeral signing key and token endpoint to exercise PKCE and verified ID-token claims without a network provider. Never log tokens, cookie values, or callback query strings. Discovery uses HTTPS and refuses redirects in production.
 
-Dependency review: `openidconnect` 4.1 pulls in `rsa` 0.9 ([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)) and `chrono` ([RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html), unmaintained). Lum uses public keys to verify ID tokens and performs no RSA private-key signing or decryption. The repository's Rust advisory checks have not been suppressed; revisit the dependency chain before release.
+Dependency review: `openidconnect` still depends on `chrono` ([RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html), unmaintained). The repository's Rust advisory checks have not been suppressed.
 
 ## Validate
 
@@ -42,10 +42,12 @@ npm ci --prefix e2e
 (cd e2e && npx --no-install playwright install chromium && npm test)
 ```
 
+The web type check uses TypeScript 7 through `@typescript/native` and Svelte's content mapper. Keep TypeScript 6 installed as `typescript` until `typescript-eslint` supports the new compiler API.
+
 For native CPU acceptance tests, add a Loom 0.3.0 `loom-serve` to `PATH` and run `cargo test --locked --all-features -- --include-ignored`. Playwright launches the Rust binary with disposable fixtures and embedded assets; it does not rely on a running Vite server, network downloads or system service.
 
 ## Build and run with real Loom
 
 `cargo run --locked -- run` starts the foreground manager and provisions its managed SDK. The default backend is `amdgpu`; use `LUM_DEVICE=task` for CPU. Configuration is separate from dev mode. Use `lum config --user ...` and restart to change the foreground listeners. See the [installation guide](../packaging/INSTALL.md) for OS prerequisites and system configuration.
 
-Cargo's build script runs Vite into Cargo's `OUT_DIR` and embeds the generated HTML, CSS and JS. `cargo build --locked --release && packaging/build.sh` produces the Linux packages and checksums with nFPM 2.49.0. The server only needs the packaged Rust binary and normal OS/runtime prerequisites, not the source tree or Node modules.
+Cargo's build script runs Vite into Cargo's `OUT_DIR` and embeds the generated HTML, CSS and JS. `cargo build --locked --release && packaging/build.sh` produces the Linux packages and checksums with nFPM 2.49.2. The server only needs the packaged Rust binary and normal OS/runtime prerequisites, not the source tree or Node modules.

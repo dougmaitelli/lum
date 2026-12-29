@@ -72,8 +72,7 @@
         </form>
         <!-- Reserve the result's actual wrapped size, also on narrow screens. -->
         <div
-          class="secret"
-          class:reserved={!secret}
+          class={["secret", { reserved: !secret }]}
           inert={!secret}
           id={secret ? "new-key" : undefined}
         >

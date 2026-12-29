@@ -11,13 +11,13 @@ axum = "0.8"
 ring = "0.17"
 base64 = "0.23"
 futures-util = { version = "0.3", default-features = false }
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 anyhow = "1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls"] }
 rustix = { version = "1", features = ["fs", "process"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "process", "rt", "signal", "time", "net", "fs", "sync"] }
 
 tempfile = "3"
-openidconnect = "4.1.0"
+openidconnect = { version = "4.1.1", default-features = false }
